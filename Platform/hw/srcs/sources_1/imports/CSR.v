@@ -9,12 +9,17 @@ module CSR (
 );
 
 reg [63:0] mcycle;
+reg slow_cnt;
 
 always @(posedge clk or negedge rst_n) begin
-    if (!rst_n)
+    if (!rst_n)begin
         mcycle <= 64'd0;
-    else
-        mcycle <= mcycle + 64'd1;
+        slow_cnt <= 0;
+    end
+    else begin
+        slow_cnt <= ~slow_cnt;
+        mcycle <= slow_cnt ? mcycle + 64'd1 : mcycle;
+    end
 end
 
 reg [31:0] csr_rd_data;
